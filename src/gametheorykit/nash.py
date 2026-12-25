@@ -5,12 +5,13 @@ from __future__ import annotations
 from collections.abc import Iterator
 from itertools import combinations
 from math import comb
-from typing import Any
+from typing import Any, overload
 
 import numpy as np
 from scipy.optimize import linprog
 
 from .game import Array, Game, Profile
+from .tree import Plan, Tree, backward, safest
 
 LARGEST = 3_000_000  # corners to look at
 
@@ -78,12 +79,20 @@ def _order(profile: Profile) -> tuple[list[int], list[float]]:
     return played, (-np.concatenate(profile.strategies).round(9)).tolist()
 
 
-def equilibrium(game: Game) -> Profile:
+@overload
+def equilibrium(game: Game) -> Profile: ...
+@overload
+def equilibrium(game: Tree) -> Plan: ...
+def equilibrium(game: Game | Tree) -> Profile | Plan:
     """Return one equilibrium of any game.
 
     With two players it uses the method of Lemke and Howson, or a linear program if one wins what
     the other loses. With more players it follows people that make fewer and fewer mistakes, until
     they make none: see `quantal_response`.
+
+    In a game in turns nobody believes an empty threat. If the players see everything it goes from
+    the end to the beginning, and if not it follows the mistakes. For two players where one wins
+    what the other loses it is a linear program, also for a game with thousands of turns.
 
     Examples
     --------
@@ -92,8 +101,16 @@ def equilibrium(game: Game) -> Profile:
     player 1: rock 0.3333, paper 0.3333, scissors 0.3333 (gets 0)
     player 2: rock 0.3333, paper 0.3333, scissors 0.3333 (gets 0)
     """
-    from .quantal import without_mistakes
+    from .quantal import without_mistakes, without_threats
 
+    if isinstance(game, Tree):
+        if game.sees_all:
+            return backward(game)
+        if len(game.players) == 2 and np.ptp(game.payoffs.sum(axis=1)) <= 1e-12 * _size(
+            game.payoffs
+        ):
+            return safest(game)
+        return without_threats(game)
     if len(game.shape) != 2:
         return without_mistakes(game)
     if np.ptp(game.payoffs.sum(axis=0)) <= 1e-12 * _size(game.payoffs):

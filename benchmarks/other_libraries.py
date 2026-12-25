@@ -60,11 +60,74 @@ def quantal(games: int, random: np.random.Generator) -> None:
     print(f"quantal response, {games} games of three players: {max(apart):.0e} apart")
 
 
+def random_tree(random: np.random.Generator, players: int, depth: int) -> gt.Tree:
+    """Return a game where each player only remembers their own moves."""
+
+    def node(turn: int, own: tuple[str, ...]) -> gt.Turn | list[float]:
+        if turn == depth:
+            return list(random.normal(size=players))
+        who = turn % players
+        moves = {}
+        for move in "ab":
+            mine = tuple(one + move if k == who else one for k, one in enumerate(own))
+            moves[move] = node(turn + 1, mine)
+        return gt.Turn(str(who), moves, sees=f"{turn} {own[who]}")
+
+    first = node(0, ("",) * players)
+    assert isinstance(first, gt.Turn)
+    return gt.Tree(first, [str(k) for k in range(players)])
+
+
+def as_gambit(tree: gt.Tree) -> tuple[pygambit.Game, dict]:
+    """Write a tree without luck for pygambit, and say where each place is."""
+    game = pygambit.Game.new_tree(players=list(tree.players))
+    places: dict[tuple[str, object], pygambit.gambit.Infoset] = {}
+    todo = [(game.root, tree.first)]
+    while todo:
+        node, one = todo.pop()
+        if isinstance(one, gt.Turn):
+            if (one.player, one.sees) in places:
+                game.append_infoset(node, places[one.player, one.sees])
+            else:
+                game.append_move(node, one.player, list(one.moves))
+                places[one.player, one.sees] = node.infoset
+            todo += zip(node.children, one.moves.values(), strict=True)
+        else:
+            game.set_outcome(
+                node, game.add_outcome(f"end {len(game.outcomes)}", [float(x) for x in one])
+            )
+    return game, places
+
+
+def in_turns(games: int, random: np.random.Generator) -> None:
+    """Give our results for games in turns to pygambit, that says what each move wins."""
+    apart, regrets = [], []
+    for k in range(games):
+        tree = random_tree(random, 2 + k % 2, 4)
+        other, places = as_gambit(tree)
+        mistakes, exact = gt.quantal_response(tree, 2.0), gt.equilibrium(tree)
+        for plan in (mistakes, exact):
+            theirs = other.mixed_behavior_profile()
+            for (player, sees), place in places.items():
+                for action in place.actions:
+                    theirs[action] = plan[player, sees][action.label]
+            if plan is exact:
+                regrets.append(float(theirs.max_regret()))
+                continue
+            for place in places.values():
+                logs = [np.log(theirs[one]) for one in place.actions]
+                wins = [theirs.action_value(one) for one in place.actions]
+                apart.append(abs(logs[1] - logs[0] - 2.0 * (wins[1] - wins[0])))
+    print(f"in turns, {games} games: with mistakes {max(apart):.0e} apart, "
+          f"and without them the regret is {max(regrets):.0e}")  # fmt: skip
+
+
 def main() -> None:
     random = np.random.default_rng(1)
     for size, games in ((2, 200), (3, 200), (5, 50), (7, 20), (9, 2)):
         two_players(size, games, random)
     quantal(30, random)
+    in_turns(40, random)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from itertools import product
 import numpy as np
 
 from .game import Game
+from .tree import Luck, Tree, Turn
 
 
 def prisoners_dilemma(
@@ -77,3 +78,51 @@ def _by_count(players: int, names: list[str], payoff: Callable[[int, bool], floa
         for one, choice in enumerate(profile):
             tables[(one, *profile)] = payoff(profile.count(0), choice == 0)
     return Game(*tables, strategies=[names] * players)
+
+
+def ultimatum(euros: int = 10, step: int = 1) -> Tree:
+    """One player offers a part of the money. If the other one says no, both get nothing."""
+    if not 0 < step <= euros:
+        raise ValueError("step has to be between 1 and all the money")
+
+    def answer(offer: int) -> Turn:
+        return Turn("responder", {"yes": (euros - offer, offer), "no": (0, 0)})
+
+    offers = range(0, euros + 1, step)
+    return Tree(Turn("proposer", {f"offer {one}": answer(one) for one in offers}))
+
+
+def centipede(moves: int = 4, large: float = 0.4, small: float = 0.1) -> Tree:
+    """Two players can take the larger part of the money, or pass and let all of it double."""
+    if moves < 1:
+        raise ValueError("there has to be at least one move")
+
+    def end(turn: int) -> tuple[float, float]:
+        both = (large * 2**turn, small * 2**turn)
+        return both if turn % 2 == 0 else both[::-1]
+
+    after: Turn | tuple[float, float] = end(moves)
+    for turn in reversed(range(moves)):
+        after = Turn(["first", "second"][turn % 2], {"take": end(turn), "pass": after})
+    assert isinstance(after, Turn)
+    return Tree(after, players=["first", "second"][: max(2, moves)])
+
+
+def poker() -> Tree:
+    """Three cards, one for each player, and only one bet: the poker of Kuhn."""
+    cards = ("jack", "queen", "king")
+
+    def show(mine: str, other: str, chips: int) -> tuple[int, int]:
+        won = chips if cards.index(mine) > cards.index(other) else -chips
+        return won, -won
+
+    def hand(one: str, two: str) -> Turn:
+        call = {"fold": (1, -1), "call": show(one, two, 2)}
+        last = {"fold": (-1, 1), "call": show(one, two, 2)}
+        first = Turn("first", last, sees=f"{one}, check, bet")
+        checked = Turn("second", {"check": show(one, two, 1), "bet": first}, sees=f"{two}, check")
+        bet = Turn("second", call, sees=f"{two}, bet")
+        return Turn("first", {"check": checked, "bet": bet}, sees=one)
+
+    deals = [(one, two) for one in cards for two in cards if one != two]
+    return Tree(Luck({f"{one}, {two}": (1 / 6, hand(one, two)) for one, two in deals}))

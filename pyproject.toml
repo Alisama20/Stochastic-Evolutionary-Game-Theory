@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gametheorykit"
-description = "Game theory in Python: equilibria for any number of players, what real people do, incentives, and populations that evolve"
+description = "Game theory in Python: equilibria of games as a table or in turns, what real people do, incentives, fair shares, and populations that evolve"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -25,6 +25,10 @@ keywords = [
     "behavioral-game-theory",
     "experimental-economics",
     "mechanism-design",
+    "extensive-form-games",
+    "shapley-value",
+    "nucleolus",
+    "poker",
     "level-k",
     "population-genetics",
 ]
