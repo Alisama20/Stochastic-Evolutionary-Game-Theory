@@ -1,19 +1,4 @@
-# LaTeX sources (excluded from language stats)
-*.tex text eol=lf linguist-vendored
-*.bib text eol=lf linguist-vendored
-
-# Binary files
-*.pdf binary
+* text=auto eol=lf
 *.png binary
-*.jpg binary
-*.jpeg binary
-*.eps binary
-
-# Python
-*.py text eol=lf
-*.npz binary
-
-# Other
-README.md text eol=lf
-LICENSE text eol=lf
-.gitignore text eol=lf
+*.pdf binary
+*.ipynb linguist-documentation
