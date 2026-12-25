@@ -50,10 +50,12 @@ jobs:
       fail-fast: false
       matrix:
         script:
+          - benchmarks/cells.py
           - benchmarks/changing_environment.py
           - benchmarks/experiments.py
           - benchmarks/new_games.py
           - benchmarks/three_strategies.py
+          - benchmarks/turns.py
           - examples/bone_cancer.py
           - examples/bystanders.py
           - examples/changing_environment.py

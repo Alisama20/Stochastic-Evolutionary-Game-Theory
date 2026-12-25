@@ -51,6 +51,32 @@ $$x_i(a) \propto e^{\lambda u_i(a, x_{-i})}$$
 
 and $\lambda$ is the precision, in 1/(units of the payoffs). With $\lambda = 0$ all is random. This is what people do after many rounds. There can be several solutions. `quantal_response` gives the one that is joined to the random play, that is the usual one in experiments. It follows the curve by its length and not by $\lambda$, because the curve can go back.
 
+## In turns
+
+A `Tree` has all the ends of the game, and which moves go to each one. All the turns that a player cannot distinguish are one place, and the player does the same in all of them. The players do not forget what they did.
+
+**If they see everything**, `equilibrium` goes from the last turns to the first one. If two moves are as good, it takes the first one.
+
+**If one wins what the other loses**, it is a linear program with one number for each move [10], and not for each plan. A plan says what to do in every turn, and there are too many of them.
+
+**If not**, it follows the mistakes, as with a table. Now each player makes them in each turn [11]. With $\pi(z)$ the probability of the end $z$, a move $a$ gives
+
+$$u(a) = \frac{\sum_{z \ni a} \pi(z)\,u(z)}{\sum_{z \ni a} \pi(z)}, \qquad \frac{\partial u(a)}{\partial \ln p(b)} = \frac{\sum_{z \ni a,b} \pi(z)\left[u(z) - u(a)\right]}{\sum_{z \ni a} \pi(z)}$$
+
+Everything is possible until the end of the path, so what a player thinks in a turn that is almost never reached is well defined, and nobody can use an empty threat. In 1459 random games of 2 and 3 players it found the equilibrium in 1456, and in the other 3 it gave an error.
+
+## Groups that share
+
+`Coalitions` has a table with what each group wins, so it is for 20 players or less. The value of Shapley is a sum over all the groups. For the nucleolus, a linear program makes the largest complaint as small as possible, fixes the groups that cannot do better, and repeats. Only some groups are in the program, and the others come in if they complain more. It is for about 15 players.
+
+In `voting_power` each member arrives at a random time between 0 and 1. The probability that a member changes the result is a polynomial of the time, and the integral of Gauss is exact.
+
+## From growth to a game
+
+If each strategy grows as $w_a = \sum_b A_{ab} x_b$, with $x_b$ the share of each one, then $A$ comes from least squares, one row for each strategy. The errors come from the distance of each point to the line [12], because some mixtures have more noise than others. `outcomes` draws many games with these errors, and counts how each one ends.
+
+It does not know if the lines should be curves, or if the cells also grow slower when there are many. Look at the points before you believe the numbers.
+
 ## Agreements and dominance
 
 In a correlated equilibrium [4] someone draws a profile with the probabilities $p(s)$ and tells each player only their part. Nobody wins by doing another thing:
@@ -89,7 +115,8 @@ With mutations, `stationary` finds how often each $j$ is seen, with the same met
 
 ## What it does not do
 
-- Games where the players move in turns, or that do not see all: they have to be written as a table.
+- Learning: how the players change after each round.
+- Games in turns with several equilibria: it gives only one. For all of them, write a small game as a table with `Tree.game`.
 - Populations where each one only plays with its neighbours, or games of more than two players in a population.
 - All the equilibria of three or more players.
 
@@ -104,3 +131,6 @@ With mutations, `stationary` finds how often each $j$ is seen, with the same met
 7. W. K. Grassmann, M. I. Taksar, D. P. Heyman, [Regenerative analysis and steady state distributions for Markov chains](https://doi.org/10.1287/opre.33.5.1107), Oper. Res. 33, 1107 (1985).
 8. D. Fudenberg, L. A. Imhof, [Imitation processes with small mutations](https://doi.org/10.1016/j.jet.2005.04.006), J. Econ. Theory 131, 251 (2006).
 9. G. A. Miller, Note on the bias of information estimates, in Information Theory in Psychology, Free Press (1955).
+10. D. Koller, N. Megiddo, B. von Stengel, [Efficient computation of equilibria for extensive two-person games](https://doi.org/10.1006/game.1996.0051), Games Econ. Behav. 14, 247 (1996).
+11. R. D. McKelvey, T. R. Palfrey, [Quantal response equilibria for extensive form games](https://doi.org/10.1023/A:1009905800005), Exp. Econ. 1, 9 (1998).
+12. J. G. MacKinnon, H. White, [Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties](https://doi.org/10.1016/0304-4076(85)90158-7), J. Econom. 29, 305 (1985).
