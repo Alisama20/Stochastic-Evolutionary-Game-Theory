@@ -10,7 +10,9 @@ A profile with $r = 0$ is an equilibrium [1]. Every result has its `regret`, so 
 
 **All of them, two players.** With payoffs above zero, the equilibria are pairs of corners of the polytopes
 
-$$P = \{x \ge 0,\ B^T x \le 1\}, \qquad Q = \{y \ge 0,\ A y \le 1\}$$
+```math
+P = \{x \ge 0,\ B^T x \le 1\}, \qquad Q = \{y \ge 0,\ A y \le 1\}
+```
 
 where each strategy is not played, or is a best answer. `equilibria` finds all the corners, and then all the pairs with a product of matrices. If a game has an infinite number of equilibria, they are lines or faces, and you get their corners. The number of corners grows very fast, so the limit is about 12 strategies for each player.
 
@@ -25,11 +27,13 @@ where each strategy is not played, or is a best answer. `equilibria` finds all t
 `People` is for a game that they see for the first time. The payoffs in cents have a value $v = |u|^r$, with the sign of $u$. There are two kinds of people:
 
 - The selfish ones only look at their own value.
-- The team looks at the mean value of all the players minus $f/2$ times the mean difference between two of them. For two players it is $\tfrac12\left(v_1 + v_2 - f\,|v_1 - v_2|\right)$.
+- The team looks at the mean value of all the players minus $f/2$ times the mean difference between two of them. For two players it is $`\tfrac12\left(v_1 + v_2 - f\,|v_1 - v_2|\right)`$.
 
 Each one thinks that the others are of the same kind, and that they choose at random in the first step. In each step they answer to the step before with
 
-$$x_i(a) \propto \exp\left(\lambda\,\frac{v_i(a, x_{-i})}{d_i^{\,s}}\right), \qquad d_i = \text{mean over the pairs } a, b \text{ of } \sum_{x_{-i}} x_{-i}\left|v_i(a, x_{-i}) - v_i(b, x_{-i})\right|$$
+```math
+x_i(a) \propto \exp\left(\lambda\,\frac{v_i(a, x_{-i})}{d_i^{\,s}}\right), \qquad d_i = \text{mean over the pairs } a, b \text{ of } \sum_{x_{-i}} x_{-i}\left|v_i(a, x_{-i}) - v_i(b, x_{-i})\right|
+```
 
 The others have the precision of `belief`, and the last step uses their own one. Two steps are enough: with three the error does not change.
 
@@ -61,7 +65,9 @@ A `Tree` has all the ends of the game, and which moves go to each one. All the t
 
 **If not**, it follows the mistakes, as with a table. Now each player makes them in each turn [11]. With $\pi(z)$ the probability of the end $z$, a move $a$ gives
 
-$$u(a) = \frac{\sum_{z \ni a} \pi(z)\,u(z)}{\sum_{z \ni a} \pi(z)}, \qquad \frac{\partial u(a)}{\partial \ln p(b)} = \frac{\sum_{z \ni a,b} \pi(z)\left[u(z) - u(a)\right]}{\sum_{z \ni a} \pi(z)}$$
+```math
+u(a) = \frac{\sum_{z \ni a} \pi(z)\,u(z)}{\sum_{z \ni a} \pi(z)}, \qquad \frac{\partial u(a)}{\partial \ln p(b)} = \frac{\sum_{z \ni a,b} \pi(z)\left[u(z) - u(a)\right]}{\sum_{z \ni a} \pi(z)}
+```
 
 Everything is possible until the end of the path, so what a player thinks in a turn that is almost never reached is well defined, and nobody can use an empty threat. In 1459 random games of 2 and 3 players it found the equilibrium in 1456, and in the other 3 it gave an error.
 
