@@ -65,7 +65,7 @@ jobs:
       - run: uv run python ${{ matrix.script }}
 
   other-libraries:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest # pygambit has no wheels for Linux
     env:
       OMP_NUM_THREADS: 1
     steps:

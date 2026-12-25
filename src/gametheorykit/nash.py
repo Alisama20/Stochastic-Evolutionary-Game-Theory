@@ -125,7 +125,7 @@ def _corners(table: Array) -> tuple[Array, Array]:
             good = np.abs(np.linalg.det(square)) > 1e-12
             if not good.any():
                 continue
-            part = np.linalg.solve(square[good], np.ones((count, 1)))[..., 0]
+            part = np.linalg.solve(square[good], np.ones((good.sum(), count, 1)))[..., 0]
             point = np.zeros((len(part), size))
             np.put_along_axis(point, columns[good], part, axis=1)
             inside = (part > -1e-11).all(axis=1) & (point @ table.T < 1 + 1e-9).all(axis=1)
