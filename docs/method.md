@@ -20,13 +20,36 @@ where each strategy is not played, or is a best answer. `equilibria` finds all t
 
 `equilibrium` does not say if there are other equilibria.
 
+## People
+
+`People` is for a game that they see for the first time. The payoffs in cents have a value $v = |u|^r$, with the sign of $u$. There are two kinds of people:
+
+- The selfish ones only look at their own value.
+- The team looks at the mean value of all the players minus $f/2$ times the mean difference between two of them. For two players it is $\tfrac12\left(v_1 + v_2 - f\,|v_1 - v_2|\right)$.
+
+Each one thinks that the others are of the same kind, and that they choose at random in the first step. In each step they answer to the step before with
+
+$$x_i(a) \propto \exp\left(\lambda\,\frac{v_i(a, x_{-i})}{d_i^{\,s}}\right), \qquad d_i = \text{mean over the pairs } a, b \text{ of } \sum_{x_{-i}} x_{-i}\left|v_i(a, x_{-i}) - v_i(b, x_{-i})\right|$$
+
+The others have the precision of `belief`, and the last step uses their own one. Two steps are enough: with three the error does not change.
+
+**The fit.** `fit` finds the maximum of the likelihood of the choices, with least squares: each residual is the square root of one term of the deviance. The errors use each game as one piece of evidence, so they are also right when the model is not perfect. `share` goes from 0, a player at random, to 1, a model that knows the real probabilities. We do not see them, only the choices of some people, so their entropy has the correction of Miller and Madow [9].
+
+**How I chose it.** I tried about 40 variants: risk, mistakes, levels, altruism, envy, and different kinds of people. The first nine saw all the games, and the others only 80 % of them. The other 20 % was only for the last test, and the error there is 0.0068. An earlier version had a habit of choosing the first row. It was not real: in that file the first row is usually the best one for the other player, and with two kinds of people the habit disappears.
+
+I also trained the neural network of the article, with three layers of 300 neurons, in the same ten groups of games. Its error is 0.0065 and the one of `People` is 0.0069. The difference is 0.0004 ± 0.0004.
+
+**Limits.** The people of the fit are adults of the United States on the internet, with payoffs from 1 to 50 cents. In a laboratory with students the team is much smaller, so fit your own people if you can. It does not know what they learn after several rounds.
+
+**Incentives.** `incentives` looks for the payments with the smallest mean cost such that each player does what you want often enough. Paying more can cost less, because an insurance is paid less often, so there are several valleys. It uses differential evolution, always with the same random numbers. In 149 random games, none of 90 000 random promises for each one was cheaper.
+
 ## Mistakes
 
 In the quantal response equilibrium [3] the probability of each strategy is
 
 $$x_i(a) \propto e^{\lambda u_i(a, x_{-i})}$$
 
-and $\lambda$ is the precision, in 1/(units of the payoffs). With $\lambda = 0$ all is random. There can be several solutions. `quantal_response` gives the one that is joined to the random play, that is the usual one in experiments. It follows the curve by its length and not by $\lambda$, because the curve can go back.
+and $\lambda$ is the precision, in 1/(units of the payoffs). With $\lambda = 0$ all is random. This is what people do after many rounds. There can be several solutions. `quantal_response` gives the one that is joined to the random play, that is the usual one in experiments. It follows the curve by its length and not by $\lambda$, because the curve can go back.
 
 ## Agreements and dominance
 
@@ -80,3 +103,4 @@ With mutations, `stationary` finds how often each $j$ is seen, with the same met
 6. P. Ashcroft, P. M. Altrock, T. Galla, [Fixation in finite populations evolving in fluctuating environments](https://doi.org/10.1098/rsif.2014.0663), J. R. Soc. Interface 11, 20140663 (2014).
 7. W. K. Grassmann, M. I. Taksar, D. P. Heyman, [Regenerative analysis and steady state distributions for Markov chains](https://doi.org/10.1287/opre.33.5.1107), Oper. Res. 33, 1107 (1985).
 8. D. Fudenberg, L. A. Imhof, [Imitation processes with small mutations](https://doi.org/10.1016/j.jet.2005.04.006), J. Econ. Theory 131, 251 (2006).
+9. G. A. Miller, Note on the bias of information estimates, in Information Theory in Psychology, Free Press (1955).
