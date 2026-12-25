@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gametheorykit"
-description = "Game theory in Python: equilibria for any number of players, people that make mistakes, and populations that evolve"
+description = "Game theory in Python: equilibria for any number of players, what real people do, incentives, and populations that evolve"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -22,6 +22,10 @@ keywords = [
     "replicator-equation",
     "prisoners-dilemma",
     "behavioral-economics",
+    "behavioral-game-theory",
+    "experimental-economics",
+    "mechanism-design",
+    "level-k",
     "population-genetics",
 ]
 classifiers = [

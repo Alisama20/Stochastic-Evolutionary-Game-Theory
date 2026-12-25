@@ -1,4 +1,4 @@
-cff-version: 1.2.0
+cff-version: 0.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "gametheorykit: game theory in Python"
@@ -6,8 +6,8 @@ authors:
   - family-names: "Amari Rabah"
     given-names: "A. S."
     orcid: "https://orcid.org/0009-0008-2629-7371"
-version: 0.1.0
-date-released: 2026-12-25
+version: 0.2.0
+date-released: 2026-12-26
 url: "https://github.com/Alisama20/gametheorykit"
 repository-code: "https://github.com/Alisama20/gametheorykit"
 license: MIT

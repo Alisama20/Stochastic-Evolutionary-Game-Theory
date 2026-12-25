@@ -52,9 +52,12 @@ jobs:
         script:
           - benchmarks/changing_environment.py
           - benchmarks/experiments.py
+          - benchmarks/new_games.py
+          - benchmarks/three_strategies.py
           - examples/bone_cancer.py
           - examples/bystanders.py
           - examples/changing_environment.py
+          - examples/insurance.py
     env:
       MPLBACKEND: agg
       OMP_NUM_THREADS: 1
